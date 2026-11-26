@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#065F46"/>
+      <stop offset="55%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="url(#bg)" stroke="#34D399" stroke-width="5"/>
+
+  <!-- Left matrix bracket [ -->
+  <path d="M 64 46 L 44 46 L 44 172 L 64 172" fill="none" stroke="#34D399" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Right matrix bracket ] -->
+  <path d="M 192 46 L 212 46 L 212 172 L 192 172" fill="none" stroke="#34D399" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- 3x3 matrix entries with highlighted diagonal -->
+  <g font-family="DejaVu Sans Mono, monospace" font-weight="bold" font-size="28" text-anchor="middle">
+    <text x="82"  y="80"  fill="#FDE047">1</text>
+    <text x="128" y="80"  fill="#CBD5E1">0</text>
+    <text x="174" y="80"  fill="#CBD5E1">4</text>
+
+    <text x="82"  y="120" fill="#CBD5E1">2</text>
+    <text x="128" y="120" fill="#FDE047">5</text>
+    <text x="174" y="120" fill="#CBD5E1">1</text>
+
+    <text x="82"  y="160" fill="#CBD5E1">0</text>
+    <text x="128" y="160" fill="#CBD5E1">3</text>
+    <text x="174" y="160" fill="#FDE047">9</text>
+  </g>
+
+  <!-- Label pill -->
+  <rect x="44" y="196" width="168" height="32" rx="10" fill="#0F172A" fill-opacity="0.88" stroke="#6EE7B7" stroke-width="2"/>
+  <text x="128" y="219" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-weight="bold" font-size="18" fill="#D1FAE5">MATRIX</text>
+</svg>

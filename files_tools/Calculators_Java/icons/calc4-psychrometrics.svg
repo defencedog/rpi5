@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0C4A6E"/>
+      <stop offset="55%" stop-color="#0E7490"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+    <pattern id="psygrid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#67E8F9" stroke-opacity="0.18" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="url(#bg)" stroke="#22D3EE" stroke-width="5"/>
+  <rect x="34" y="34" width="188" height="150" rx="14" fill="#0F172A" fill-opacity="0.72" stroke="#06B6D4" stroke-width="2.5"/>
+  <rect x="34" y="34" width="188" height="150" rx="14" fill="url(#psygrid)"/>
+
+  <!-- Psychrometric chart axes (Dry Bulb bottom, Humidity Ratio right) -->
+  <path d="M 48 170 L 204 170 L 204 46" fill="none" stroke="#E0F2FE" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Constant enthalpy / wet-bulb diagonal lines -->
+  <g stroke="#FB923C" stroke-width="2.5" stroke-opacity="0.75" stroke-dasharray="5 4">
+    <line x1="94" y1="126" x2="162" y2="170"/>
+    <line x1="138" y1="86" x2="204" y2="128"/>
+  </g>
+
+  <!-- Constant RH curves (50% and 25%) -->
+  <path d="M 52 164 Q 140 156, 200 100" fill="none" stroke="#38BDF8" stroke-width="4" stroke-linecap="round"/>
+  <path d="M 52 167 Q 146 164, 200 138" fill="none" stroke="#38BDF8" stroke-width="3" stroke-linecap="round" stroke-opacity="0.7"/>
+
+  <!-- 100% Saturation curve (classic psychrometric shoe curve) -->
+  <path d="M 50 158 Q 126 134, 186 48" fill="none" stroke="#FACC15" stroke-width="7" stroke-linecap="round"/>
+
+  <!-- Water droplet accent (top-left of chart) -->
+  <path d="M 76 50 C 76 50, 58 72, 58 84 A 18 18 0 1 0 94 84 C 94 72, 76 50, 76 50 Z"
+        fill="#38BDF8" stroke="#E0F2FE" stroke-width="2.5"/>
+  <text x="112" y="72" font-family="DejaVu Sans, sans-serif" font-weight="bold" font-size="16" fill="#BAE6FD">RH%</text>
+
+  <!-- Label pill -->
+  <rect x="44" y="196" width="168" height="32" rx="10" fill="#0F172A" fill-opacity="0.88" stroke="#67E8F9" stroke-width="2"/>
+  <text x="128" y="219" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-weight="bold" font-size="18" fill="#CFFAFE">PSYCHRO</text>
+</svg>

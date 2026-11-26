@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#581C87"/>
+      <stop offset="55%" stop-color="#7E22CE"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="url(#bg)" stroke="#C084FC" stroke-width="5"/>
+
+  <!-- Background mini periodic tiles -->
+  <rect x="34" y="48" width="38" height="44" rx="8" fill="#0F172A" fill-opacity="0.6" stroke="#38BDF8" stroke-width="2.5"/>
+  <text x="53" y="77" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-weight="bold" font-size="17" fill="#7DD3FC">Na</text>
+
+  <rect x="34" y="102" width="38" height="44" rx="8" fill="#0F172A" fill-opacity="0.6" stroke="#4ADE80" stroke-width="2.5"/>
+  <text x="53" y="131" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-weight="bold" font-size="17" fill="#86EFAC">H</text>
+
+  <rect x="184" y="48" width="38" height="44" rx="8" fill="#0F172A" fill-opacity="0.6" stroke="#F472B6" stroke-width="2.5"/>
+  <text x="203" y="77" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-weight="bold" font-size="17" fill="#FBCFE8">O</text>
+
+  <rect x="184" y="102" width="38" height="44" rx="8" fill="#0F172A" fill-opacity="0.6" stroke="#FBBF24" stroke-width="2.5"/>
+  <text x="203" y="131" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-weight="bold" font-size="17" fill="#FDE68A">C</text>
+
+  <!-- Featured center element tile (17 Cl) -->
+  <rect x="78" y="38" width="100" height="142" rx="16" fill="url(#tile)" stroke="#4ADE80" stroke-width="5"/>
+  <text x="92" y="64" font-family="DejaVu Sans, sans-serif" font-weight="bold" font-size="22" fill="#86EFAC">17</text>
+  <text x="128" y="128" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-weight="bold" font-size="56" fill="#FFFFFF">Cl</text>
+  <text x="128" y="162" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-weight="bold" font-size="17" fill="#CBD5E1">35.45</text>
+
+  <!-- Label pill -->
+  <rect x="44" y="196" width="168" height="32" rx="10" fill="#0F172A" fill-opacity="0.88" stroke="#D8B4FE" stroke-width="2"/>
+  <text x="128" y="219" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-weight="bold" font-size="18" fill="#F3E8FF">ELEMENTS</text>
+</svg>

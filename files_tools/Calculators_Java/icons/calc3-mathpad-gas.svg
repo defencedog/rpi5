@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#14532D"/>
+      <stop offset="55%" stop-color="#15803D"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="cyl" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#BBF7D0"/>
+      <stop offset="45%" stop-color="#4ADE80"/>
+      <stop offset="100%" stop-color="#166534"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="url(#bg)" stroke="#4ADE80" stroke-width="5"/>
+
+  <!-- Gas cylinder (left) -->
+  <rect x="64" y="42" width="26" height="14" rx="4" fill="#CBD5E1" stroke="#0F172A" stroke-width="3"/>
+  <rect x="72" y="56" width="10" height="12" fill="#94A3B8"/>
+  <path d="M 48 96 C 48 74, 62 66, 77 66 C 92 66, 106 74, 106 96 L 106 182 L 48 182 Z"
+        fill="url(#cyl)" stroke="#0F172A" stroke-width="5"/>
+  <line x1="48" y1="106" x2="106" y2="106" stroke="#0F172A" stroke-width="4"/>
+
+  <!-- Gas molecules & thermodynamic trajectories (right) -->
+  <g stroke="#86EFAC" stroke-width="3.5" stroke-dasharray="5 5">
+    <line x1="140" y1="80" x2="192" y2="104"/>
+    <line x1="192" y1="104" x2="152" y2="152"/>
+    <line x1="152" y1="152" x2="202" y2="162"/>
+  </g>
+  <circle cx="140" cy="80" r="15" fill="#FDE047" stroke="#0F172A" stroke-width="4"/>
+  <circle cx="192" cy="104" r="18" fill="#67E8F9" stroke="#0F172A" stroke-width="4"/>
+  <circle cx="152" cy="152" r="14" fill="#4ADE80" stroke="#0F172A" stroke-width="4"/>
+  <circle cx="202" cy="162" r="12" fill="#FDBA74" stroke="#0F172A" stroke-width="4"/>
+
+  <!-- Label pill -->
+  <rect x="44" y="196" width="168" height="32" rx="10" fill="#0F172A" fill-opacity="0.88" stroke="#86EFAC" stroke-width="2"/>
+  <text x="128" y="219" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-weight="bold" font-size="18" fill="#DCFCE7">GAS TABLES</text>
+</svg>

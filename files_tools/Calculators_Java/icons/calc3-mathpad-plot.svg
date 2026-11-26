@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1E1B4B"/>
+      <stop offset="55%" stop-color="#4C1D95"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <pattern id="pgrid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#C4B5FD" stroke-opacity="0.20" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="url(#bg)" stroke="#A78BFA" stroke-width="5"/>
+  <rect x="34" y="34" width="188" height="150" rx="14" fill="#0F172A" fill-opacity="0.72" stroke="#8B5CF6" stroke-width="2.5"/>
+  <rect x="34" y="34" width="188" height="150" rx="14" fill="url(#pgrid)"/>
+
+  <!-- Centered X/Y Cartesian axes -->
+  <line x1="42" y1="109" x2="214" y2="109" stroke="#CBD5E1" stroke-width="2.5"/>
+  <line x1="128" y1="42" x2="128" y2="176" stroke="#CBD5E1" stroke-width="2.5"/>
+
+  <!-- Secondary dashed function -->
+  <path d="M 46 156 Q 128 54, 210 156" fill="none" stroke="#F472B6" stroke-width="4.5" stroke-dasharray="7 5" stroke-linecap="round"/>
+
+  <!-- Primary glowing sine wave -->
+  <path d="M 46 109 C 68 42, 96 42, 128 109 C 160 176, 188 176, 210 109"
+        fill="none" stroke="#38BDF8" stroke-width="7" stroke-linecap="round"/>
+
+  <!-- Label pill -->
+  <rect x="44" y="196" width="168" height="32" rx="10" fill="#0F172A" fill-opacity="0.88" stroke="#C4B5FD" stroke-width="2"/>
+  <text x="128" y="219" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-weight="bold" font-size="18" fill="#EDE9FE">PLOT f(x)</text>
+</svg>

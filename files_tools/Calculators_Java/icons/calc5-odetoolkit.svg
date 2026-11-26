@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#312E81"/>
+      <stop offset="55%" stop-color="#6D28D9"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="lorenz" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="50%" stop-color="#A78BFA"/>
+      <stop offset="100%" stop-color="#FACC15"/>
+    </linearGradient>
+    <pattern id="odegrid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#C4B5FD" stroke-opacity="0.18" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="url(#bg)" stroke="#A78BFA" stroke-width="5"/>
+  <rect x="34" y="34" width="188" height="150" rx="14" fill="#0F172A" fill-opacity="0.72" stroke="#8B5CF6" stroke-width="2.5"/>
+  <rect x="34" y="34" width="188" height="150" rx="14" fill="url(#odegrid)"/>
+
+  <!-- Lorenz butterfly strange attractor (outer, mid, inner trajectories) -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 128 112 C 102 64, 46 66, 54 114 C 60 154, 108 158, 128 112 C 148 66, 198 62, 202 108 C 206 152, 154 162, 128 112"
+          stroke="url(#lorenz)" stroke-width="5.5"/>
+    <path d="M 128 112 C 106 78, 62 80, 68 114 C 72 142, 108 144, 128 112 C 148 80, 186 76, 188 110 C 190 142, 152 148, 128 112"
+          stroke="#67E8F9" stroke-width="3.5" stroke-opacity="0.9"/>
+    <path d="M 128 112 C 112 92, 80 92, 84 114 C 86 130, 110 132, 128 112 C 146 92, 172 90, 174 112 C 176 130, 148 134, 128 112"
+          stroke="#FDE047" stroke-width="2.5" stroke-opacity="0.9"/>
+  </g>
+
+  <!-- dx/dt badge -->
+  <text x="52" y="58" font-family="DejaVu Sans, sans-serif" font-weight="bold" font-style="italic" font-size="16" fill="#E0E7FF">dy/dt</text>
+
+  <!-- Label pill -->
+  <rect x="44" y="196" width="168" height="32" rx="10" fill="#0F172A" fill-opacity="0.88" stroke="#C4B5FD" stroke-width="2"/>
+  <text x="128" y="219" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-weight="bold" font-size="18" fill="#EDE9FE">ODE TOOL</text>
+</svg>
