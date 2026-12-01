@@ -8,6 +8,7 @@ Personal collection of utilities, ARM64 backports, engineering tools, and config
 
 ### Tools & Packages
 - **[Engineering Java Calculators Suite](./files_tools/Calculators_Java/README.md)** (`files_tools/Calculators_Java/`) — Unified Linux **Zenity** launcher, custom icon set, and Start Menu integration for 16 classic Java engineering calculators (Steam/J & HEI Condenser, TankCalc, MathPad Thermodynamic/Math Suite, GaX Psychrometrics, and Harvey Mudd ODE Toolkit). *Requires Linux desktop + user-provided Java 17 LTS.*
+- **[google-drive-ocamlfuse 0.9.0](./files_tools/google-drive-ocamlfuse/README.md)** (`files_tools/google-drive-ocamlfuse/`) — ARM64 `.deb` for mounting Google Drive as a local FUSE filesystem on Debian 12 Bookworm, with manual OAuth login and `/media/gdrive` mount instructions.
 - **[Pinta 3.1.2 for Raspberry Pi 5](./pinta-3.1.2-rpi5/README.md)** (`pinta-3.1.2-rpi5/`) — Unofficial self-contained ARM64 `.deb` backport of Pinta 3.1.2 targeting Raspberry Pi OS Bookworm (GTK 4.8 / libadwaita 1.2).
 - **[rpi5-mon](./rpi5-mon/README.md)** (`rpi5-mon/`) — Lightweight Bash hardware monitoring helper for Raspberry Pi 5 (BCM2712 ARM64), optimized for SSH and Termux.
 
