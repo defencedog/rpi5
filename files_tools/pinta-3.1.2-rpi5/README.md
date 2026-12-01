@@ -41,12 +41,12 @@ On an arm64 Debian 12 / Raspberry Pi OS Bookworm host with the .NET 8 SDK:
 git clone https://github.com/PintaProject/Pinta.git
 cd Pinta
 git checkout 3.1.2
-patch -p1 < /path/to/pinta-3.1.2-rpi5/patches/pinta-3.1.2-gtk48-backport.patch
+patch -p1 < /path/to/files_tools/pinta-3.1.2-rpi5/patches/pinta-3.1.2-gtk48-backport.patch
 
 dotnet publish Pinta/Pinta.csproj -c Release -r linux-arm64 \
     --self-contained true -p:PublishSingleFile=false -o publish
 
-/path/to/pinta-3.1.2-rpi5/build-deb.sh publish
+/path/to/files_tools/pinta-3.1.2-rpi5/build-deb.sh publish
 ```
 
 The build script creates

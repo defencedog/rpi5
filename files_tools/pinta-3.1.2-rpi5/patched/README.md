@@ -15,7 +15,7 @@ cd Pinta
 git checkout 3.1.2
 
 # overlay the patched files
-cp -a /path/to/pinta-3.1.2-rpi5/patched/Pinta* .
+cp -a /path/to/files_tools/pinta-3.1.2-rpi5/patched/Pinta* .
 
 # remove the file the backport deletes
 rm Pinta.Core/Extensions/GskExtensions.cs
@@ -23,7 +23,7 @@ rm Pinta.Core/Extensions/GskExtensions.cs
 dotnet publish Pinta/Pinta.csproj -c Release -r linux-arm64 \
     --self-contained true -p:PublishSingleFile=false -o publish
 
-/path/to/pinta-3.1.2-rpi5/build-deb.sh publish
+/path/to/files_tools/pinta-3.1.2-rpi5/build-deb.sh publish
 ```
 
 ## Patched files
