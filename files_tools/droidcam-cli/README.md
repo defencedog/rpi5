@@ -236,7 +236,7 @@ The module belongs to the Raspberry Pi kernel; no package is required.
 ### 5.1 End-to-end procedure (quick reference)
 
 ```bash
-sudo modprobe snd-aloop
+sudo modprobe snd-aloop      # only needed once; auto-loads at boot (see 5.2)
 droidcam-cli -a <ip> <port>
 ```
 
@@ -256,6 +256,8 @@ The rest of this section explains each step and the boot-time configuration.
 
 ### 5.2 Load snd-aloop
 
+If the module is not loaded yet, load it once by hand:
+
 ```bash
 sudo modprobe snd-aloop
 # optionally pin the card index (the installed boot config uses index=2):
@@ -263,12 +265,26 @@ sudo modprobe snd-aloop
 cat /proc/asound/cards     # a "Loopback" card should appear
 ```
 
-On the tested Pi it is configured to load at boot:
+**On the tested Pi this is already done automatically at boot, so you do not
+need to run the command above on every boot.** `systemd-modules-load` loads
+`snd-aloop` early in boot from these files:
 
 | File | Contents |
 | :--- | :--- |
-| `/etc/modprobe.d/droidcam-snd-aloop.conf` | `options snd-aloop index=2` |
 | `/etc/modules-load.d/droidcam-snd-aloop.conf` | `snd-aloop` |
+| `/etc/modprobe.d/droidcam-snd-aloop.conf` | `options snd-aloop index=2` |
+
+You can confirm the service processes those files without rebooting:
+
+```bash
+sudo SYSTEMD_LOG_LEVEL=debug /lib/systemd/systemd-modules-load 2>&1 | grep snd-aloop
+# apply: /etc/modules-load.d/droidcam-snd-aloop.conf
+# Loading module: snd-aloop
+```
+
+`droidcam-cli` never loads the module itself, so this boot-time entry is what
+makes `-a` work unattended. To stop loading it at boot, remove the two files
+above (or just `/etc/modules-load.d/droidcam-snd-aloop.conf`).
 
 ### 5.3 Expose the loopback as a PipeWire/PulseAudio input
 
