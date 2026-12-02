@@ -37,8 +37,8 @@ a kernel module. It is a manual CLI tool; nothing starts at boot.
 The package was installed with `apt`, and `droidcam-cli` was verified to start
 and print its usage. No shared libraries were missing.
 
-The standard `v4l2loopback` module was installed and loaded, creating
-`/dev/video5` with card label `DroidCam` (see section 4).
+The standard `v4l2loopback` module was installed, loaded, and configured to
+load at boot, creating `/dev/video5` with card label `DroidCam` (see section 4).
 
 ---
 
@@ -146,7 +146,10 @@ dkms status | grep v4l2loopback
 modinfo v4l2loopback | grep -E '^(version|filename)'
 ```
 
-### 4.2 Load the module once
+### 4.2 Load the module
+
+`droidcam-cli` does not load the module itself; it only opens an existing
+`/dev/videoN`. Load it once now:
 
 ```bash
 sudo modprobe v4l2loopback exclusive_caps=1 video_nr=5 card_label="DroidCam"
@@ -182,22 +185,33 @@ On the Raspberry Pi 5 tested on 2026-12-02:
 | Card label | `DroidCam` |
 | Capabilities | Video Output + Video Capture (`exclusive_caps=1`) |
 | Permissions | `root:video`, mode `0660` |
+| Boot loading | enabled (see 4.4) |
 
-### 4.4 Optional: load at boot
+### 4.4 Load at boot (enabled on this Pi)
 
-Loading is intentionally manual; nothing is enabled at boot by this package.
-To load the module automatically, create these two files:
+`droidcam-cli` does **not** auto-load `v4l2loopback`; it only uses an existing
+`/dev/videoN`. On the tested Pi the module is therefore configured to load
+automatically at boot, with the same options, using these two files:
+
+| File | Contents |
+| :--- | :--- |
+| `/etc/modprobe.d/v4l2loopback.conf` | `options v4l2loopback exclusive_caps=1 video_nr=5 card_label="DroidCam"` |
+| `/etc/modules-load.d/v4l2loopback.conf` | `v4l2loopback` |
+
+`systemd-modules-load` reads them during boot. Apply them without rebooting:
 
 ```bash
 echo 'options v4l2loopback exclusive_caps=1 video_nr=5 card_label="DroidCam"' \
   | sudo tee /etc/modprobe.d/v4l2loopback.conf
 echo v4l2loopback | sudo tee /etc/modules-load.d/v4l2loopback.conf
+sudo systemctl restart systemd-modules-load
 ```
 
-Then reboot, or apply the change immediately with:
+To go back to manual loading instead:
 
 ```bash
-sudo systemctl restart systemd-modules-load
+sudo rm -f /etc/modprobe.d/v4l2loopback.conf /etc/modules-load.d/v4l2loopback.conf
+sudo modprobe -r v4l2loopback
 ```
 
 > Building droidcam's own `v4l2loopback-dc` module (upstream `install-video`)
@@ -211,14 +225,30 @@ sudo systemctl restart systemd-modules-load
 
 ### 5.1 Wi-Fi Connection
 
-In the DroidCam phone app, note the IP address and port shown, then:
+The DroidCam phone app displays the connection data on screen. Use the IP
+address and port exactly as shown, as the two positional arguments:
+
+```bash
+droidcam-cli <ip> <port>
+```
+
+For example, if the app shows IP `192.168.1.50` and port `4747`:
+
+```bash
+droidcam-cli 192.168.1.50 4747
+```
+
+To use the loopback device created above explicitly, add `-dev`:
 
 ```bash
 droidcam-cli -dev=/dev/video5 192.168.1.50 4747
 ```
 
-Replace `192.168.1.50` and `4747` with the values from the app. Open the
-viewer (OBS, VLC, etc.) and select the `DroidCam` video device.
+> If you run the binary from a source checkout instead of the installed
+> package, the command is `./droidcam-cli ...`. The installed package puts it
+> on `PATH` as `droidcam-cli`.
+
+Open the viewer (OBS, VLC, etc.) and select the `DroidCam` video device.
 
 ### 5.2 USB / ADB Connection (Android)
 
