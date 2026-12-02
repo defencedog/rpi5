@@ -1,0 +1,276 @@
+# droidcam-cli 2.2.0 for Raspberry Pi 5 (Debian 12 / arm64)
+
+| | |
+| :--- | :--- |
+| **Package** | `droidcam-cli_2.2.0-1_arm64.deb` |
+| **Target** | Debian 12 Bookworm / Raspberry Pi 5 / aarch64 |
+| **Upstream** | [dev47apps/droidcam-linux-client](https://github.com/dev47apps/droidcam-linux-client) |
+| **Upstream tag** | `v2.2.0` |
+| **License** | GPL-2.0 |
+
+DroidCam turns an Android or iOS phone into a webcam. This package contains
+only the **command-line client**, `droidcam-cli`, built from upstream
+`v2.2.0` for Raspberry Pi 5.
+
+The CLI receives the phone's camera stream over Wi-Fi or USB and writes it to
+a **v4l2loopback** video device, which desktop applications such as OBS,
+Zoom, or VLC can then use as a normal webcam.
+
+This package does **not** include the GTK GUI client and does **not** include
+a kernel module. It is a manual CLI tool; nothing starts at boot.
+
+---
+
+## 1. Tested Environment
+
+| Item | Value |
+| :--- | :--- |
+| Hardware | Raspberry Pi 5 |
+| OS | Debian GNU/Linux 12 (bookworm), Raspberry Pi OS 64-bit |
+| Kernel | `6.12.115+rpt-rpi-v8` |
+| Architecture | `aarch64` / `arm64` |
+| glibc | `2.36` |
+| Package | `droidcam-cli 2.2.0-1` |
+| Test date | 2026-12-02 |
+
+The package was installed with `apt`, and `droidcam-cli` was verified to start
+and print its usage. No shared libraries were missing.
+
+---
+
+## 2. Directory Contents
+
+| File | Purpose |
+| :--- | :--- |
+| `droidcam-cli_2.2.0-1_arm64.deb` | Prebuilt aarch64 package |
+| `droidcam-cli_2.2.0-1_arm64.deb.sha256` | Package checksum |
+| `README.md` | This guide |
+
+Verify the package before installing:
+
+```bash
+cd files_tools/droidcam-cli
+sha256sum -c droidcam-cli_2.2.0-1_arm64.deb.sha256
+```
+
+Expected SHA-256:
+
+```text
+bb850ab224c7597dfa55c72a7e5219bb0b9e9c541ba966f6cf5e3d2da9b54b74
+```
+
+---
+
+## 3. Install
+
+Simulate the install first and check for removals or conflicts:
+
+```bash
+sudo apt-get install -s ./droidcam-cli_2.2.0-1_arm64.deb
+```
+
+If the simulation is clean, install it:
+
+```bash
+sudo apt update
+sudo apt install ./droidcam-cli_2.2.0-1_arm64.deb
+```
+
+`apt` resolves the runtime dependencies:
+
+- `libc6 (>= 2.34)`
+- `libasound2 (>= 1.2.8)`
+- `libspeex1 (>= 1.2~)`
+- `libswscale6 (>= 7:5.1.9)`
+- `libturbojpeg0 (>= 1:2.1.5)`
+- `libusbmuxd6 (>= 2.0.2)`
+
+Verify the installation:
+
+```bash
+command -v droidcam-cli
+dpkg-query -W -f='${Package} ${Version} ${Architecture}\n' droidcam-cli
+ldd "$(command -v droidcam-cli)" | grep 'not found' || echo "no missing libraries"
+droidcam-cli
+```
+
+Running `droidcam-cli` with no arguments prints the usage text and exits.
+
+To remove it:
+
+```bash
+sudo apt remove droidcam-cli
+```
+
+---
+
+## 4. Set Up a Video Device (v4l2loopback)
+
+`droidcam-cli` needs a v4l2loopback output device before a viewer can see the
+camera. Upstream also ships its own `v4l2loopback-dc` module, but the project
+explicitly supports the **standard v4l2loopback** module. This package uses the
+standard module and does not build or install `v4l2loopback-dc`.
+
+Install the standard module (DKMS builds it for the running kernel):
+
+```bash
+sudo apt update
+sudo apt install v4l2loopback-dkms v4l2loopback-utils
+```
+
+DKMS needs the matching kernel headers. On Raspberry Pi OS install them if the
+build fails:
+
+```bash
+sudo apt install "linux-headers-$(uname -r)" raspberrypi-kernel-headers
+```
+
+Load the module once, creating `/dev/video5`:
+
+```bash
+sudo modprobe v4l2loopback exclusive_caps=1 video_nr=5 card_label="DroidCam"
+```
+
+Confirm it exists:
+
+```bash
+v4l2-ctl --list-devices
+ls -l /dev/video5
+```
+
+This is intentionally a manual step; nothing is loaded at boot. To load it
+automatically later, add the options in `/etc/modprobe.d/droidcam.conf` and the
+module name in `/etc/modules-load.d/droidcam.conf`.
+
+> Building droidcam's own `v4l2loopback-dc` module (upstream `install-video`)
+> must be done natively on the Pi against the running kernel headers. It is
+> not part of this package. The standard module above is sufficient for the
+> CLI.
+
+---
+
+## 5. Usage
+
+### 5.1 Wi-Fi Connection
+
+In the DroidCam phone app, note the IP address and port shown, then:
+
+```bash
+droidcam-cli -dev=/dev/video5 192.168.1.50 4747
+```
+
+Replace `192.168.1.50` and `4747` with the values from the app. Open the
+viewer (OBS, VLC, etc.) and select the `DroidCam` video device.
+
+### 5.2 USB / ADB Connection (Android)
+
+With USB debugging enabled and `adb` available:
+
+```bash
+droidcam-cli adb 4747
+```
+
+For a specific device:
+
+```bash
+ANDROID_SERIAL=<serial> droidcam-cli adb 4747
+```
+
+List serials with `adb devices`.
+
+### 5.3 iOS Connection
+
+```bash
+droidcam-cli ios 4747
+```
+
+### 5.4 Listen Mode
+
+Video only, waits for a connection:
+
+```bash
+droidcam-cli -l 4747
+```
+
+### 5.5 Common Options
+
+| Option | Meaning |
+| :--- | :--- |
+| `-v` | Enable video (default) |
+| `-a` | Enable audio (needs an ALSA loopback setup) |
+| `-vflip` / `-hflip` | Flip the image vertically / horizontally |
+| `-nocontrols` | Do not read interactive commands from stdin |
+| `-dev=PATH` | Use a specific v4l2loopback device, e.g. `-dev=/dev/video5` |
+| `-size=WxH` | Video size, e.g. `640x480`, `1280x720`, `1920x1080` (standard v4l2loopback only) |
+
+Press `?` while streaming (without `-nocontrols`) for the interactive command
+list. Stop with Ctrl-C.
+
+---
+
+## 6. Troubleshooting
+
+### `droidcam-cli` prints usage instead of connecting
+
+That is the expected behavior when the arguments are missing. Pass either
+`<ip> <port>`, `adb <port>`, `ios <port>`, or `-l <port>`.
+
+### `No v4l2loopback device found` / no picture in the viewer
+
+Load the standard module and confirm the device was created:
+
+```bash
+sudo modprobe v4l2loopback exclusive_caps=1 video_nr=5 card_label="DroidCam"
+v4l2-ctl --list-devices
+droidcam-cli -dev=/dev/video5 <ip> <port>
+```
+
+Some viewers only show the device after the CLI is already streaming, and
+`exclusive_caps=1` makes the device advertise capture capability correctly.
+If `video_nr=5` is taken, choose another number and use the matching `-dev=`.
+
+### Cannot connect over Wi-Fi
+
+Check that the phone and the Pi are on the same network and that the port from
+the phone app is reachable:
+
+```bash
+ping -c 2 <phone-ip>
+ss -lun | grep <port>
+```
+
+### Audio does not work
+
+`-a` requires a separate ALSA loopback route. Audio is outside the scope of
+this package; start with video only.
+
+### Error opening `/dev/videoN`
+
+The node belongs to the `video` group. If your user is not in it:
+
+```bash
+sudo usermod -aG video "$USER"
+```
+
+Log out and back in afterwards.
+
+---
+
+## 7. Package Provenance
+
+- Upstream source: <https://github.com/dev47apps/droidcam-linux-client>
+- Tag: `v2.2.0`
+- Commit: `f0bb3de08203a409f05792c1ef3fa04701da81dd`
+- Build target: `make droidcam-cli`
+- Build host: Debian 12 arm64 container named `droidcam-arm64` under QEMU on a
+  Proxmox host, workspace `/root/builds/droidcam-linux-client`
+- Build dependencies: `build-essential`, `pkg-config`, `libavutil-dev`,
+  `libswscale-dev`, `libasound2-dev`, `libspeex-dev`, `libusbmuxd-dev`,
+  `libplist-dev`, `libturbojpeg0-dev`
+- Linked shared libraries: `libswscale.so.6`, `libturbojpeg.so.0`,
+  `libusbmuxd-2.0.so.6`, `libspeex.so.1`, `libasound.so.2`, `libc.so.6`
+- Max required glibc symbol: `GLIBC_2.34`
+- License: GPL-2.0
+
+The package contains no credentials, tokens, account names, or host-specific
+state. The GTK GUI client and any kernel module are not included.
