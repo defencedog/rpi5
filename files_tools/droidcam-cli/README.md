@@ -32,6 +32,7 @@ a kernel module. It is a manual CLI tool; nothing starts at boot.
 | glibc | `2.36` |
 | Package | `droidcam-cli 2.2.0-1` |
 | v4l2loopback | `0.13.2` (DKMS), `/dev/video5` card `DroidCam` |
+| snd-aloop | in-kernel, card `Loopback` (index 2), Pro Audio profile |
 | Test date | 2026-12-02 |
 
 The package was installed with `apt`, and `droidcam-cli` was verified to start
@@ -221,9 +222,80 @@ sudo modprobe -r v4l2loopback
 
 ---
 
-## 5. Usage
+## 5. Audio / Microphone (snd-aloop)
 
-### 5.1 Wi-Fi Connection
+DroidCam sends the phone's microphone audio over the same connection. With
+`-a`, `droidcam-cli` writes that audio to the standard Linux **ALSA loopback**
+(`snd-aloop`) card, and a meeting app records that card as its microphone.
+
+> Without `snd-aloop` loaded, `droidcam-cli -a` prints
+> `Audio loopback device not found. Is snd_aloop loaded?`
+
+The module belongs to the Raspberry Pi kernel; no package is required.
+
+### 5.1 Load snd-aloop
+
+```bash
+sudo modprobe snd-aloop index=2
+cat /proc/asound/cards     # a "Loopback" card should appear
+```
+
+On the tested Pi it is configured to load at boot:
+
+| File | Contents |
+| :--- | :--- |
+| `/etc/modprobe.d/droidcam-snd-aloop.conf` | `options snd-aloop index=2` |
+| `/etc/modules-load.d/droidcam-snd-aloop.conf` | `snd-aloop` |
+
+### 5.2 Expose the loopback as a PipeWire/PulseAudio input
+
+Raspberry Pi OS Bookworm uses **PipeWire** (with `pipewire-pulse`). The loopback
+card appears as a "Built-in Audio" device. Set it to the **Pro Audio** profile
+so each loopback PCM is exposed as a separate input:
+
+1. Open **pavucontrol** → **Configuration** tab.
+2. Find the entry whose card is **Loopback** (there are several "Built-in
+   Audio" devices; it is usually the last one).
+3. Set its profile to **Pro Audio**.
+
+Or from the command line:
+
+```bash
+pactl set-card-profile alsa_card.platform-snd_aloop.0 pro-audio
+pactl list short sources | grep pro-input
+```
+
+This exposes two inputs, `...pro-input-0` and `...pro-input-1`. `droidcam-cli`
+writes to loopback **playback device 0**, which the ALSA loopback routes to
+**capture device 1**, so the input that carries the phone audio is normally
+`...pro-input-1`.
+
+### 5.3 Pick the microphone
+
+1. Start a session with audio: `droidcam-cli -a ...` (see section 6).
+2. Open **pavucontrol** → **Input Devices** tab.
+3. Watch the VU meters. The one that moves with the phone is the DroidCam mic
+   (on this Pi a "Built-in Audio Pro" entry, normally fed by loopback capture
+   device 1).
+4. Set it as the default input (green check), or pick it inside Zoom / Google
+   Meet / the browser's microphone list.
+
+> The name shown to apps is generic ("Built-in Audio Analog Stereo" or
+> "Built-in Audio Pro"). Identify the right one by the reacting VU meter, not
+> by the name.
+
+### 5.4 Notes
+
+- Output — hearing the other people — still needs a real sink (HDMI, USB, or
+  Bluetooth). Do not leave the loopback as the default output, or you will hear
+  nothing. Keep the real output device as the default sink.
+- `droidcam-cli` does not create the loopback card; it must already exist.
+
+---
+
+## 6. Usage
+
+### 6.1 Wi-Fi Connection
 
 The DroidCam phone app displays the connection data on screen. Use the IP
 address and port exactly as shown, as the two positional arguments:
@@ -250,7 +322,7 @@ droidcam-cli -dev=/dev/video5 192.168.1.50 4747
 
 Open the viewer (OBS, VLC, etc.) and select the `DroidCam` video device.
 
-### 5.2 USB / ADB Connection (Android)
+### 6.2 USB / ADB Connection (Android)
 
 With USB debugging enabled and `adb` available:
 
@@ -266,13 +338,13 @@ ANDROID_SERIAL=<serial> droidcam-cli adb 4747
 
 List serials with `adb devices`.
 
-### 5.3 iOS Connection
+### 6.3 iOS Connection
 
 ```bash
 droidcam-cli ios 4747
 ```
 
-### 5.4 Listen Mode
+### 6.4 Listen Mode
 
 Video only, waits for a connection:
 
@@ -280,7 +352,7 @@ Video only, waits for a connection:
 droidcam-cli -l 4747
 ```
 
-### 5.5 Common Options
+### 6.5 Common Options
 
 | Option | Meaning |
 | :--- | :--- |
@@ -296,7 +368,7 @@ list. Stop with Ctrl-C.
 
 ---
 
-## 6. Troubleshooting
+## 7. Troubleshooting
 
 ### `droidcam-cli` prints usage instead of connecting
 
@@ -327,10 +399,14 @@ ping -c 2 <phone-ip>
 ss -lun | grep <port>
 ```
 
-### Audio does not work
+### `Audio loopback device not found. Is snd_aloop loaded?`
 
-`-a` requires a separate ALSA loopback route. Audio is outside the scope of
-this package; start with video only.
+`snd-aloop` is not loaded. See section 5. In short:
+
+```bash
+sudo modprobe snd-aloop index=2
+pactl set-card-profile alsa_card.platform-snd_aloop.0 pro-audio
+```
 
 ### Error opening `/dev/videoN`
 
@@ -344,7 +420,7 @@ Log out and back in afterwards.
 
 ---
 
-## 7. Package Provenance
+## 8. Package Provenance
 
 - Upstream source: <https://github.com/dev47apps/droidcam-linux-client>
 - Tag: `v2.2.0`
