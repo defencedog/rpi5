@@ -31,10 +31,14 @@ a kernel module. It is a manual CLI tool; nothing starts at boot.
 | Architecture | `aarch64` / `arm64` |
 | glibc | `2.36` |
 | Package | `droidcam-cli 2.2.0-1` |
+| v4l2loopback | `0.13.2` (DKMS), `/dev/video5` card `DroidCam` |
 | Test date | 2026-12-02 |
 
 The package was installed with `apt`, and `droidcam-cli` was verified to start
 and print its usage. No shared libraries were missing.
+
+The standard `v4l2loopback` module was installed and loaded, creating
+`/dev/video5` with card label `DroidCam` (see section 4).
 
 ---
 
@@ -111,36 +115,90 @@ camera. Upstream also ships its own `v4l2loopback-dc` module, but the project
 explicitly supports the **standard v4l2loopback** module. This package uses the
 standard module and does not build or install `v4l2loopback-dc`.
 
-Install the standard module (DKMS builds it for the running kernel):
+### 4.1 Install the module
+
+DKMS builds the module for the running kernel:
 
 ```bash
 sudo apt update
-sudo apt install v4l2loopback-dkms v4l2loopback-utils
+sudo apt install v4l2loopback-dkms v4l2loopback-utils v4l-utils
 ```
 
-DKMS needs the matching kernel headers. On Raspberry Pi OS install them if the
-build fails:
+`v4l2loopback-utils` provides `v4l2loopback-ctl`; `v4l-utils` provides
+`v4l2-ctl`, used below to verify the device.
+
+DKMS needs the matching kernel headers. They are usually already present on
+Raspberry Pi OS; if the build fails, install the header package for the running
+kernel and complete any pending DKMS configuration:
 
 ```bash
-sudo apt install "linux-headers-$(uname -r)" raspberrypi-kernel-headers
+sudo apt install "linux-headers-$(uname -r)"
+sudo dpkg --configure -a
 ```
 
-Load the module once, creating `/dev/video5`:
+On Raspberry Pi OS the header meta-packages are `linux-headers-rpi-2712`
+(Pi 5) and `linux-headers-rpi-v8` (Pi 4/400).
+
+Check that the module was built for the running kernel:
+
+```bash
+dkms status | grep v4l2loopback
+modinfo v4l2loopback | grep -E '^(version|filename)'
+```
+
+### 4.2 Load the module once
 
 ```bash
 sudo modprobe v4l2loopback exclusive_caps=1 video_nr=5 card_label="DroidCam"
 ```
 
-Confirm it exists:
+Confirm the device exists and is the loopback device:
 
 ```bash
-v4l2-ctl --list-devices
 ls -l /dev/video5
+cat /sys/class/video4linux/video5/name   # DroidCam
+v4l2-ctl -d /dev/video5 --info           # Driver name: v4l2 loopback
 ```
 
-This is intentionally a manual step; nothing is loaded at boot. To load it
-automatically later, add the options in `/etc/modprobe.d/droidcam.conf` and the
-module name in `/etc/modules-load.d/droidcam.conf`.
+> On a Raspberry Pi 5, `v4l2-ctl --list-devices` can abort with
+> `Cannot open device /dev/video0, exiting.` because of the ISP/HEVC nodes.
+> Query the device directly with `-d /dev/video5` instead.
+
+The device is created as `root:video` with mode `0660`. Add your user to the
+`video` group if needed, then log out and back in:
+
+```bash
+id -nG | grep -qw video || sudo usermod -aG video "$USER"
+```
+
+### 4.3 Tested state on this Pi
+
+On the Raspberry Pi 5 tested on 2026-12-02:
+
+| Item | Value |
+| :--- | :--- |
+| Module | `v4l2loopback 0.13.2` (DKMS), built for `6.12.115+rpt-rpi-v8` |
+| Device | `/dev/video5` |
+| Card label | `DroidCam` |
+| Capabilities | Video Output + Video Capture (`exclusive_caps=1`) |
+| Permissions | `root:video`, mode `0660` |
+
+### 4.4 Optional: load at boot
+
+Loading is intentionally manual; nothing is enabled at boot by this package.
+To load the module automatically, create these two files:
+
+```bash
+echo 'options v4l2loopback exclusive_caps=1 video_nr=5 card_label="DroidCam"' \
+  | sudo tee /etc/modprobe.d/v4l2loopback.conf
+echo v4l2loopback | sudo tee /etc/modules-load.d/v4l2loopback.conf
+```
+
+Then reboot, or apply the change immediately with:
+
+```bash
+sudo systemctl restart systemd-modules-load
+```
 
 > Building droidcam's own `v4l2loopback-dc` module (upstream `install-video`)
 > must be done natively on the Pi against the running kernel headers. It is
