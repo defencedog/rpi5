@@ -233,10 +233,33 @@ DroidCam sends the phone's microphone audio over the same connection. With
 
 The module belongs to the Raspberry Pi kernel; no package is required.
 
-### 5.1 Load snd-aloop
+### 5.1 End-to-end procedure (quick reference)
 
 ```bash
-sudo modprobe snd-aloop index=2
+sudo modprobe snd-aloop
+droidcam-cli -a <ip> <port>
+```
+
+Then, with the phone connected and audio flowing:
+
+1. Open **pavucontrol** → **Configuration** tab.
+2. There are usually several devices called **"Built-in Audio"**; one of them is
+   the DroidCam/loopback card — try the **bottom** one.
+3. Choose the profile **Pro Audio** (on the other profiles the input does not
+   seem to work).
+4. Go to the **Input Devices** tab.
+5. Check which **VU meter** reacts to the phone's audio input — that is the
+   desired input device (it is often named **"Built-in Audio Pro 1"**).
+6. Set it as the default input, or choose it inside Zoom / Google Meet.
+
+The rest of this section explains each step and the boot-time configuration.
+
+### 5.2 Load snd-aloop
+
+```bash
+sudo modprobe snd-aloop
+# optionally pin the card index (the installed boot config uses index=2):
+# sudo modprobe snd-aloop index=2
 cat /proc/asound/cards     # a "Loopback" card should appear
 ```
 
@@ -247,15 +270,16 @@ On the tested Pi it is configured to load at boot:
 | `/etc/modprobe.d/droidcam-snd-aloop.conf` | `options snd-aloop index=2` |
 | `/etc/modules-load.d/droidcam-snd-aloop.conf` | `snd-aloop` |
 
-### 5.2 Expose the loopback as a PipeWire/PulseAudio input
+### 5.3 Expose the loopback as a PipeWire/PulseAudio input
 
 Raspberry Pi OS Bookworm uses **PipeWire** (with `pipewire-pulse`). The loopback
-card appears as a "Built-in Audio" device. Set it to the **Pro Audio** profile
-so each loopback PCM is exposed as a separate input:
+card appears as a "Built-in Audio" device. There are several "Built-in Audio"
+entries; the DroidCam/loopback one is usually the **bottom** one. Set it to the
+**Pro Audio** profile — on the other profiles the input does not seem to work:
 
 1. Open **pavucontrol** → **Configuration** tab.
-2. Find the entry whose card is **Loopback** (there are several "Built-in
-   Audio" devices; it is usually the last one).
+2. Find the entry whose card is **Loopback** (the bottom "Built-in Audio"
+   entry).
 3. Set its profile to **Pro Audio**.
 
 Or from the command line:
@@ -270,13 +294,13 @@ writes to loopback **playback device 0**, which the ALSA loopback routes to
 **capture device 1**, so the input that carries the phone audio is normally
 `...pro-input-1`.
 
-### 5.3 Pick the microphone
+### 5.4 Pick the microphone
 
 1. Start a session with audio: `droidcam-cli -a ...` (see section 6).
 2. Open **pavucontrol** → **Input Devices** tab.
-3. Watch the VU meters. The one that moves with the phone is the DroidCam mic
-   (on this Pi a "Built-in Audio Pro" entry, normally fed by loopback capture
-   device 1).
+3. Watch the VU meters. The one that moves with the phone is the DroidCam mic —
+   it is often named **"Built-in Audio Pro 1"** (normally fed by loopback
+   capture device 1).
 4. Set it as the default input (green check), or pick it inside Zoom / Google
    Meet / the browser's microphone list.
 
@@ -284,7 +308,7 @@ writes to loopback **playback device 0**, which the ALSA loopback routes to
 > "Built-in Audio Pro"). Identify the right one by the reacting VU meter, not
 > by the name.
 
-### 5.4 Notes
+### 5.5 Notes
 
 - Output — hearing the other people — still needs a real sink (HDMI, USB, or
   Bluetooth). Do not leave the loopback as the default output, or you will hear
