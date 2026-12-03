@@ -1,0 +1,56 @@
+diff -ruN a/qucs/extsimkernels/ngspice.cpp b/qucs/extsimkernels/ngspice.cpp
+--- a/qucs/extsimkernels/ngspice.cpp	2026-12-01 11:24:21.000000000 +0300
++++ b/qucs/extsimkernels/ngspice.cpp	2026-12-03 04:51:58.346376361 +0300
+@@ -56,7 +56,12 @@
+         a_simulator_cmd = QFileInfo(QucsSettings.NgspiceExecutable).absoluteFilePath();
+     }
+     if (!QFileInfo::exists(a_simulator_cmd)) {
+-        a_simulator_cmd = QucsSettings.NgspiceExecutable; //rely on $PATH
++        const QString bundled_ngspice = QStringLiteral("/usr/lib/qucs-s/ngspice/bin/ngspice");
++        if (QFileInfo(bundled_ngspice).isExecutable()) {
++            a_simulator_cmd = bundled_ngspice;
++        } else {
++            a_simulator_cmd = QucsSettings.NgspiceExecutable; //rely on $PATH
++        }
+     }
+     a_simulator_parameters = "";
+     a_spinit_name = QDir::toNativeSeparators(QucsSettings.S4Qworkdir+"/.spiceinit");
+diff -ruN a/qucs/qucs.cpp b/qucs/qucs.cpp
+--- a/qucs/qucs.cpp	2026-12-01 11:24:21.000000000 +0300
++++ b/qucs/qucs.cpp	2026-12-03 04:51:58.344765419 +0300
+@@ -181,7 +181,13 @@
+ #ifdef Q_OS_MACOS
+       QString ngspice_exe1 = QStandardPaths::findExecutable(ngspice_exe_name,{"/opt/homebrew/bin"});
+ #else
+-      QString ngspice_exe1 = QStandardPaths::findExecutable(ngspice_exe_name,{QucsBinDir.absolutePath()});
++      QString ngspice_exe1;
++      const QString bundled_ngspice = QStringLiteral("/usr/lib/qucs-s/ngspice/bin/ngspice");
++      if (QFileInfo(bundled_ngspice).isExecutable()) {
++          ngspice_exe1 = bundled_ngspice;
++      } else {
++          ngspice_exe1 = QStandardPaths::findExecutable(ngspice_exe_name,{QucsBinDir.absolutePath()});
++      }
+ #endif
+ 
+       /* search system path */
+@@ -240,7 +246,7 @@
+           QucsSettings.NgspiceExecutable = "ngspice_con.exe";
+           QucsSettings.Qucsator = "qucsator_rf.exe";
+ #else
+-          QucsSettings.NgspiceExecutable = "ngspice";
++          QucsSettings.NgspiceExecutable = "/usr/lib/qucs-s/ngspice/bin/ngspice";
+           QucsSettings.Qucsator = "qucsator_rf";
+ #endif
+           QMessageBox::information(this,tr("Qucs"),tr("No simulators found automatically. Please specify simulators"
+diff -ruN a/qucs/settings.cpp b/qucs/settings.cpp
+--- a/qucs/settings.cpp	2026-12-01 11:24:21.000000000 +0300
++++ b/qucs/settings.cpp	2026-12-03 04:51:58.339505004 +0300
+@@ -62,7 +62,7 @@
+     m_Defaults["IverilogExecutable"] = "iverilog.exe";
+     m_Defaults["GhdlExecutable"] = "ghdl.exe";
+ #else
+-    m_Defaults["NgspiceExecutable"] = "ngspice";
++    m_Defaults["NgspiceExecutable"] = "/usr/lib/qucs-s/ngspice/bin/ngspice";
+     #ifndef Q_OS_MACOS
+         m_Defaults["XyceExecutable"] = "/usr/local/Xyce-Release-6.8.0-OPENSOURCE/bin/Xyce";
+     #else
