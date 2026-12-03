@@ -355,6 +355,9 @@ Results (2026-12-03):
   simulator;
 - `strings /usr/bin/qucs-s` contains
   `/usr/lib/qucs-s/ngspice/bin/ngspice`;
+- no `~/.config/qucs/qucs_s.conf` was created by the non-interactive batch
+  tests; the patched compiled-in default is the bundled path, and the setting
+  is written when the GUI is run interactively and closed normally;
 - the installed binaries need at most `GLIBC_2.35` (Qucs-S) and
   `GLIBC_2.34` (ngspice), below the Pi's glibc 2.36.
 

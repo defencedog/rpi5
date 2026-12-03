@@ -466,15 +466,18 @@ The final acceptance checks are:
 - the offscreen GUI starts and stays running until `timeout` kills it;
 - ngspice reports version 47 and the divider yields 5 V;
 - Qucs-S writes a netlist and a dataset using the bundled simulator;
-- the compiled-in string and stored `NgspiceExecutable` point to
-  `/usr/lib/qucs-s/ngspice/bin/ngspice`.
+- the compiled-in string points to
+  `/usr/lib/qucs-s/ngspice/bin/ngspice`; no user settings file was created by
+  the batch tests, so the stored `NgspiceExecutable` key is written only after
+  an interactive GUI run is closed normally.
 
-The final run on 2026-12-03 passed all of the above. The install simulation
-pulled only the expected Qt6 runtime packages, the divider produced
-`V(2) = 5.000000e+00`, and `--run` wrote a Qucs data file. See
-`README.md` section 9 for the concise test record. If a real desktop session
-is available, launch `qucs-s` from the menu or an X11/Wayland terminal as a
-best-effort GUI check.
+The final run on 2026-12-03 passed the install, CLI, offscreen, bundled
+simulator, netlist and `--run` checks. The install simulation pulled only the
+expected Qt6 runtime packages, the divider produced `V(2) = 5.000000e+00`,
+and `--run` wrote a Qucs data file. See `README.md` section 9 for the concise
+test record. If a real desktop session is available, launch `qucs-s` from the
+menu or an X11/Wayland terminal as a best-effort GUI check; the first normal
+close will persist the bundled simulator path.
 
 ---
 
