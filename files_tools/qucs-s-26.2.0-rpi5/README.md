@@ -197,10 +197,31 @@ Launch **Qucs-S** from the desktop application menu, or run:
 qucs-s
 ```
 
-The packaged examples are under:
+The package installs **248 `.sch` examples** under:
 
 ```text
 /usr/share/qucs-s/examples/
+```
+
+The `ngspice` category alone contains 109 examples:
+
+```text
+/usr/share/qucs-s/examples/ngspice/
+```
+
+On this Raspberry Pi 5, a writable copy of the full example tree was placed
+at:
+
+```text
+/home/ukhan/QucsWorkspace/examples/
+```
+
+The installed tree is root-owned and read-only; use the workspace copy when
+editing examples. Open an example from the GUI with **File → Open**, or pass
+it on the command line:
+
+```bash
+qucs-s /home/ukhan/QucsWorkspace/examples/ngspice/Devices/diode.sch
 ```
 
 The main window provides schematic capture, simulation setup, and the data
