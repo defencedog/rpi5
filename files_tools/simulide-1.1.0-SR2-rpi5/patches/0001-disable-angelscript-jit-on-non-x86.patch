@@ -1,0 +1,48 @@
+diff --git a/src/angel/JIT/as_jit.cpp b/src/angel/JIT/as_jit.cpp
+index 445e745..d903b41 100644
+--- a/src/angel/JIT/as_jit.cpp
++++ b/src/angel/JIT/as_jit.cpp
+@@ -1,3 +1,4 @@
++#if defined(__x86_64__) || defined(_M_X64) || defined(__i386__) || defined(_M_IX86)
+ #include "as_jit.h"
+ #include <math.h>
+ #include <string.h>
+@@ -4377,3 +4378,5 @@ void stdcall returnScriptFunction(asCContext* ctx) {
+ 	}
+ 	ctx->PopCallState();
+ }
++
++#endif // x86/x86-64 only
+diff --git a/src/angel/JIT/virtual_asm_linux.cpp b/src/angel/JIT/virtual_asm_linux.cpp
+index be27783..921c6e0 100644
+--- a/src/angel/JIT/virtual_asm_linux.cpp
++++ b/src/angel/JIT/virtual_asm_linux.cpp
+@@ -1,5 +1,7 @@
+ # include <QtGlobal>
+ 
++#if defined(__x86_64__) || defined(_M_X64) || defined(__i386__) || defined(_M_IX86)
++
+ #ifdef Q_OS_UNIX
+ 
+ #include "virtual_asm.h"
+@@ -113,3 +115,5 @@ CriticalSection::~CriticalSection() {
+ 
+ };
+ #endif
++
++#endif // x86/x86-64 only
+diff --git a/src/microsim/modules/scriptmodule.cpp b/src/microsim/modules/scriptmodule.cpp
+index 17059b7..9ac012b 100644
+--- a/src/microsim/modules/scriptmodule.cpp
++++ b/src/microsim/modules/scriptmodule.cpp
+@@ -56,7 +56,9 @@ ScriptModule::ScriptModule( QString name )
+     m_aEngine->RegisterGlobalFunction("void print(const string &in)", asFUNCTION(print), asCALL_CDECL);
+ 
+     m_jit = NULL;
+-#ifndef SIMULIDE_W32 // Defined in .pro file for win32
++#if !defined(SIMULIDE_W32) && (defined(__x86_64__) || defined(_M_X64) || defined(__i386__) || defined(_M_IX86))
++    // The bundled AngelScript JIT emits x86/x86-64 machine code only.
++    // Use the interpreter on ARM and other architectures.
+     m_jit = new asCJITCompiler( JIT_NO_SUSPEND | JIT_SYSCALL_NO_ERRORS );
+     m_aEngine->SetEngineProperty( asEP_INCLUDE_JIT_INSTRUCTIONS, 1 );
+     m_aEngine->SetJITCompiler( m_jit );

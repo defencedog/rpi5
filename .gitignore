@@ -1,0 +1,3 @@
+# GitHub rejects files larger than 100 MiB.
+# The 115 MiB CircuitJS1 .deb is stored as split 7z volumes instead.
+/files_tools/circuitjs1-desktop-mod_1.3.2-1_arm64.deb
