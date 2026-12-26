@@ -1,3 +1,4 @@
 # GitHub rejects files larger than 100 MiB.
-# The 115 MiB CircuitJS1 .deb is stored as split 7z volumes instead.
+# The 115 MiB CircuitJS1 .deb and 106 MiB Falkon .deb are stored as split 7z volumes instead.
 /files_tools/circuitjs1-desktop-mod_1.3.2-1_arm64.deb
+/files_tools/falkon_26.12.0-1~bookworm2_arm64.deb
