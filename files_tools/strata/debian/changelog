@@ -1,0 +1,9 @@
+strata (1.5.1-1~bookworm1) bookworm; urgency=medium
+
+  * Package Strata 1.5.1 for Debian 12 bookworm arm64 (Raspberry Pi 5).
+  * Build from upstream tag v1.5.1 (commit 64c7fa5dd937dcbe34374a829f68a6c195dab8e6).
+  * Built against Debian 12 glibc 2.36 inside arm64 debian:12 container.
+  * RAR extraction omitted (--no-default-features, matching upstream Fedora COPR).
+  * In-app updater disabled (STRATA_UPDATER=disabled).
+
+ -- Local Maintainer <maintainer@localhost>  Sat, 26 Dec 2026 05:30:00 +0300

@@ -1,0 +1,50 @@
+{
+  "package": "strata",
+  "version": "1.5.1-1~bookworm1",
+  "architecture": "arm64",
+  "source_tag": "v1.5.1",
+  "source_commit": "64c7fa5dd937dcbe34374a829f68a6c195dab8e6",
+  "source_tarball": "strata-v1.5.1.tar.gz",
+  "source_tarball_sha256": "40f1f629643d5eb0457b80e2524176f849dcc7de71fc3895bafba0a51bbe3734",
+  "rust_toolchain": "rust-1.99.1-aarch64-unknown-linux-gnu",
+  "rust_toolchain_sha256": "a48fb1e853be56ce9b8e2751f5464dbd5e16440cd81e237920f3a5e7e806333e",
+  "rustc_version": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "cargo_version": "cargo 1.99.1 (5f94df478 2026-08-27)",
+  "build_container": "strata-bookworm-arm64 (debian:12 arm64, glibc 2.36-9+deb12u14)",
+  "build_host": "Proxmox LXC (x86_64, qemu-aarch64 binfmt)",
+  "build_env": {
+    "CARGO_BUILD_JOBS": "4",
+    "CARGO_PROFILE_RELEASE_DEBUG": "line-tables-only",
+    "CARGO_PROFILE_RELEASE_LTO": "thin",
+    "CARGO_PROFILE_RELEASE_CODEGEN_UNITS": "4",
+    "STRATA_UPDATER": "disabled",
+    "STRATA_INTEGRATIONS": "runtime",
+    "STRATA_BUILD_COMMIT": "64c7fa5dd937dcbe34374a829f68a6c195dab8e6",
+    "STRATA_RELEASE_TAG": "v1.5.1",
+    "STRATA_BUILD_KIND": "stable"
+  },
+  "build_command": "cargo build --release --locked --target aarch64-unknown-linux-gnu --no-default-features",
+  "build_duration": "158m 48s",
+  "build_log": "build.log",
+  "artifact": {
+    "deb": "strata_1.5.1-1~bookworm1_arm64.deb",
+    "deb_size_bytes": 34141176,
+    "deb_sha256": "dc3f06cc86f9842ec0cbd4372c3641e8aa81679bf7efb294ad1dc8fe816e8ea5",
+    "debug": "strata_1.5.1-1~bookworm1_arm64.debug",
+    "debug_size_bytes": 149286440,
+    "debug_sha256": "5044a30fadf7ea4e425ab5363c2c56e310d5b794447c9839177aced243f3a42b",
+    "binary_size_bytes": 112601080,
+    "build_id": "653006044926f04fff221b105241bdc23df3ed09",
+    "debug_included_in_git": false,
+    "debug_exclusion_note": "Omitted from Git (>100 MiB GitHub file limit); SHA256 kept for verification."
+  },
+  "max_glibc_symbol": "GLIBC_2.35",
+  "target_glibc": "2.36",
+  "rpi5_install": {
+    "host": "raspberry-pi-5",
+    "status": "install ok installed",
+    "version": "strata 1.5.1",
+    "ldd_missing_libs": false,
+    "plugins_ok": 5
+  }
+}
